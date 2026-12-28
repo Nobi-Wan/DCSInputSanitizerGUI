@@ -93,6 +93,8 @@ Controllers are read with DirectInput via [SharpDX](https://github.com/sharpdx/S
 
 This is a community tool and not affiliated with Eagle Dynamics or DCS World. It only renames, copies and deletes files in your `Config\Input` folder, and always makes a backup first. Use at your own risk.
 
+DCSInputSanitizerGUI was created with the help of AI (Claude)
+
 ## License
 
 See [LICENSE](LICENSE).
