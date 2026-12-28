@@ -97,4 +97,4 @@ DCSInputSanitizerGUI was created with the help of AI (Claude)
 
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](LICENSE.txt).
