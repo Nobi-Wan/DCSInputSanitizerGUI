@@ -9,7 +9,7 @@ namespace DCSInputSanitizerGUI;
 public partial class HelpWindow : Window
 {
     // TODO: put your repository's address here
-    const string RepoUrl = "https://github.com/NoSie/DCSInputSanitizerGUI";
+    const string RepoUrl = "https://github.com/Nobi-Wan/DCSInputSanitizerGUI";
 
     public HelpWindow()
     {
