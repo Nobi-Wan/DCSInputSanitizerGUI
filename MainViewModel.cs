@@ -124,6 +124,7 @@ public partial class MainViewModel : ObservableObject
     void BuildDeviceList(List<DeviceColumn> cols)
     {
         ConnectedDevices.Clear();
+        //
         UnpluggedDevices.Clear();
 
         foreach (var c in cols)
