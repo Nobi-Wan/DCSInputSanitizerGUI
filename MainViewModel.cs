@@ -101,6 +101,21 @@ public partial class MainViewModel : ObservableObject
         Rescan();   // a restore changes the bindings; a new backup changes the status bar
     }
 
+    HelpWindow? helpWindow;
+
+    [RelayCommand]
+    void ShowHelp()
+    {
+        if (helpWindow != null)
+        {
+            helpWindow.Activate();   // already open: bring it to the front
+            return;
+        }
+        helpWindow = new HelpWindow { Owner = Application.Current.MainWindow };
+        helpWindow.Closed += (_, _) => helpWindow = null;
+        helpWindow.Show();
+    }
+
     void ApplyFilter() =>
         VisibleRows = OnlyProblems
             ? allRows.Where(r => r.Cells.Any(c => c is BindingStatus.Outdated or BindingStatus.Obsolete)).ToList()

@@ -3,7 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DCS Input Sanitizer" Width="1360" Height="860" MinWidth="900" MinHeight="560"
         Background="#111418" Foreground="#E7E9EC" FontFamily="Segoe UI" FontSize="14">
-
+    
+    <Window.InputBindings>
+        <KeyBinding Key="F1" Command="{Binding ShowHelpCommand}"/>
+    </Window.InputBindings>
+    
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
@@ -144,6 +148,7 @@
         <Border Grid.Row="0" Background="#161A1F" BorderBrush="#242A31" BorderThickness="0,0,0,1" Padding="24,12">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Help" Command="{Binding ShowHelpCommand}" Style="{StaticResource Btn}" Margin="0,0,8,0"/>
                     <Button Content="Backups…" Command="{Binding ShowBackupsCommand}" Style="{StaticResource Btn}" Margin="0,0,8,0"/>
                     <Button Content="Rescan" Command="{Binding RescanCommand}" Style="{StaticResource Btn}"/>
                 </StackPanel>
