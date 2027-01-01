@@ -1,21 +1,19 @@
-﻿using System.Configuration;
-using System.Data;
 using System.Windows;
+using DcsSanitizer.Core;
 
-namespace DCSInputSanitizerGUI
+namespace DCSInputSanitizerGUI;
+
+public partial class App : Application
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
-    public partial class App : Application
+    protected override void OnStartup(StartupEventArgs e)
     {
-        protected override void OnStartup(StartupEventArgs e)
-        {
-            // Colour the title bar of every window (main window, repair, backups, help) when it opens
-            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
-                new RoutedEventHandler((sender, _) => TitleBar.Apply((Window)sender)));
+        // Backup folder chosen by the user (null = next to the Input folder)
+        Sanitizer.BackupRoot = AppSettings.Load().BackupFolder;
 
-            base.OnStartup(e);
-        }
+        // Colour the title bar of every window (main window, repair, backups, help) when it opens
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) => TitleBar.Apply((Window)sender)));
+
+        base.OnStartup(e);
     }
 }

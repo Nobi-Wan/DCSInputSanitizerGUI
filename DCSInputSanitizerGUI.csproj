@@ -9,6 +9,7 @@
     <UseWPF>true</UseWPF>
     <DebugType>none</DebugType>
     <ApplicationIcon>icon.ico</ApplicationIcon>
+    <CETCompat>false</CETCompat>
   </PropertyGroup>
 
   <ItemGroup>

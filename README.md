@@ -26,7 +26,7 @@ Fixing that by hand means renaming dozens of files across every module. This too
   - If DCS has already created a fresh default file for the new ID, you choose which one to keep: your old bindings or DCS's file.
   - Identical controllers (e.g. two of the same pedals) are detected and left for you to sort out, instead of guessing.
 - **Clean up old controllers.** Remove bindings of a controller you no longer own, one controller at a time.
-- **Automatic backups.** A full copy of the Input folder is made before every change.
+- **Automatic backups.** A full copy of the Input folder is made before every change, next to the Input folder or in a folder of your choice.
   - Restore any backup with one click. Your current state is kept as a backup too, so a restore can be undone.
   - Delete old backups or keep only the newest five.
 - **Notices new IDs by itself.** Plugging a controller in or out triggers a rescan.
@@ -56,13 +56,27 @@ The program isn't digitally signed, so Windows may show *"Windows protected your
 
 ## Backups
 
-Backups are stored next to your Input folder, e.g.
+Before every change, a full copy of the Input folder is made. By default, backups are stored next to your Input folder, e.g.
 
 ```
 Saved Games\DCS\Config\Input-backup-2026-12-14--19-43-05
 ```
 
-They are plain folder copies. You can also restore one by hand: close DCS, rename `Input` to something else, and rename the backup to `Input`.
+To keep the DCS Config folder clean, you can choose a folder of your own in the **Backups** window (**Change…**), for example on another drive. There, backups are named after the install, so DCS and DCS.openbeta can share one folder:
+
+```
+D:\DCS Backups\DCS-Input-backup-2026-12-14--19-43-05
+```
+
+When you change the folder, the app offers to move your existing backups there. **Use default** switches back.
+
+Restoring a backup keeps your current bindings as another backup, so a restore can be undone. With a folder of your own, that copy is moved there too.
+
+Backups are plain folder copies. You can also restore one by hand: close DCS, rename `Input` to something else, and copy the backup folder into `Config` under the name `Input`.
+
+### Settings
+
+The chosen backup folder is saved in `%AppData%\DCSInputSanitizer\settings.json`. Delete that file to go back to the default settings.
 
 ## Build from source
 
@@ -71,7 +85,7 @@ Requirements:
 - Visual Studio 2022 with the **.NET desktop development** workload (includes the .NET 9 SDK)
 
 Steps:
-1. Clone the repository and open `DCSInputSanitizerGUI.sln`.
+1. Clone the repository and open `DCSInputSanitizer.sln`.
 2. Set **DCSInputSanitizerGUI** as the startup project and press **F5**.
 
 To build the single self-contained .exe, either use **Publish** in Visual Studio (Folder target, Self-contained, win-x64, Produce single file), or run this in the `DCSInputSanitizerGUI` folder:
@@ -93,8 +107,6 @@ Controllers are read with DirectInput via [SharpDX](https://github.com/sharpdx/S
 
 This is a community tool and not affiliated with Eagle Dynamics or DCS World. It only renames, copies and deletes files in your `Config\Input` folder, and always makes a backup first. Use at your own risk.
 
-DCSInputSanitizerGUI was created with the help of AI (Claude)
-
 ## License
 
-See [LICENSE](LICENSE.txt).
+See [LICENSE](LICENSE).

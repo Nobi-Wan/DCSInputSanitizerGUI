@@ -40,7 +40,7 @@
         <!-- The help text. A FlowDocument wraps, scrolls and lets the user select and copy text. -->
         <FlowDocumentScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False">
             <FlowDocument FontFamily="Segoe UI" FontSize="14" Foreground="#E7E9EC" Background="#191D23"
-                          PagePadding="28,24,28,24" LineHeight="21">
+                          PagePadding="28,24,28,24" LineHeight="21" TextAlignment="Left">
                 <FlowDocument.Resources>
                     <Style TargetType="Paragraph">
                         <Setter Property="Margin" Value="0,0,0,10"/>
@@ -142,14 +142,17 @@
                 <!-- ============================================================ -->
                 <Paragraph Style="{StaticResource H2}">Backups</Paragraph>
                 <Paragraph>
-                    Before every change, the whole Input folder is copied, for example to
-                    <Run FontFamily="Consolas" FontSize="13">Input-backup-2026-12-14--19-43-05</Run>, next to the original.
-                    Click <Bold>Backups…</Bold> to see them.
+                    Before every change, the whole Input folder is copied. Click <Bold>Backups…</Bold> to see all backups.
                 </Paragraph>
                 <List MarkerStyle="Disc">
-                    <ListItem><Paragraph><Bold>Restore this backup</Bold>: puts the backup back. Your current bindings are kept as another backup, so you can switch back.</Paragraph></ListItem>
+                    <ListItem><Paragraph><Bold>Where backups go</Bold>: by default next to the Input folder, e.g.
+                        <Run FontFamily="Consolas" FontSize="13">Config\Input-backup-2026-12-14--19-43-05</Run>.
+                        Click <Bold>Change…</Bold> at the top of the Backups window to use a folder of your own, for example on another drive.
+                        This keeps the DCS Config folder clean. <Bold>Use default</Bold> switches back.</Paragraph></ListItem>
+                    <ListItem><Paragraph>When you change the folder, the app offers to move your existing backups there too.</Paragraph></ListItem>
+                    <ListItem><Paragraph><Bold>Restore this backup</Bold>: puts the backup back. Your current bindings are kept as another backup, so you can switch back. With a folder of your own, that copy is moved there too.</Paragraph></ListItem>
                     <ListItem><Paragraph><Bold>Keep newest 5</Bold>: deletes older backups to save space.</Paragraph></ListItem>
-                    <ListItem><Paragraph>Backups are normal folders. You can also restore one by hand: close DCS, rename “Input” and rename the backup to “Input”.</Paragraph></ListItem>
+                    <ListItem><Paragraph>Backups are normal folders. You can also restore one by hand: close DCS, rename “Input”, and copy the backup folder to Config under the name “Input”.</Paragraph></ListItem>
                 </List>
 
                 <!-- ============================================================ -->

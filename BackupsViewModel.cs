@@ -4,9 +4,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DcsSanitizer.Core;
+using Microsoft.Win32;
 
 namespace DCSInputSanitizerGUI;
 
@@ -52,6 +54,8 @@ public partial class BackupsViewModel : ObservableObject
     private BackupItem? selected;
 
     [ObservableProperty] private string summary = "";
+    [ObservableProperty] private string backupFolderText = "";
+    [ObservableProperty] private bool isCustomFolder;
 
     /// <summary>True when something was restored; the main window rescans afterwards anyway.</summary>
     public bool Restored { get; private set; }
@@ -75,6 +79,9 @@ public partial class BackupsViewModel : ObservableObject
             ? "No backups yet. One is made automatically before every change."
             : $"{Items.Count} backup{(Items.Count == 1 ? "" : "s")} · {total / 1024.0 / 1024.0:0.0} MB in total";
         Selected = Items.FirstOrDefault();
+
+        BackupFolderText = Sanitizer.GetBackupDir(inputDir).FullName;
+        IsCustomFolder = !Sanitizer.IsDefaultBackupDir;
     }
 
     bool HasSelection() => Selected != null;
@@ -128,6 +135,78 @@ public partial class BackupsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasSelection))]
     void OpenFolder() =>
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{Selected!.Info.Folder.FullName}\"") { UseShellExecute = true });
+
+    // ----- Backup folder ---------------------------------------------------
+
+    [RelayCommand]
+    void ChangeFolder()
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Choose a folder for backups",
+            InitialDirectory = Sanitizer.GetBackupDir(inputDir).FullName
+        };
+        if (dialog.ShowDialog() == true)
+            SetFolder(dialog.FolderName);
+    }
+
+    [RelayCommand]
+    void UseDefaultFolder() => SetFolder(null);
+
+    void SetFolder(string? path)
+    {
+        // A backup folder inside an Input folder would copy itself and confuse DCS
+        if (path != null && Sanitizer.FindInputDirectories().Append(inputDir).Any(d => Sanitizer.IsInside(path, d)))
+        {
+            MessageBox.Show("The backup folder must not be inside a DCS Input folder. Please choose another folder.",
+                            "Backup folder", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var before = Items.Select(i => i.Info).ToList();
+
+        // ... and a folder inside an existing backup would make moving that backup copy itself forever
+        if (path != null && before.Any(b => Sanitizer.IsInside(path, b.Folder)))
+        {
+            MessageBox.Show("The backup folder must not be inside an existing backup. Please choose another folder.",
+                            "Backup folder", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        Sanitizer.BackupRoot = path;
+        var settings = AppSettings.Load();
+        settings.BackupFolder = path;
+        try { settings.Save(); }
+        catch (Exception ex) { MessageBox.Show("The setting could not be saved:\n" + ex.Message, "Backup folder", MessageBoxButton.OK, MessageBoxImage.Warning); }
+
+        // Offer to move existing backups into the new folder
+        var newFolder = Sanitizer.GetBackupDir(inputDir).FullName;
+        var elsewhere = before.Where(b => !Sanitizer.SamePath(b.Folder.Parent!.FullName, newFolder)).ToList();
+        if (elsewhere.Count > 0)
+        {
+            var answer = MessageBox.Show(
+                $"Move the {elsewhere.Count} existing backup{(elsewhere.Count == 1 ? "" : "s")} to the new folder too?\n\n" +
+                "If not, backups next to the Input folder stay in the list, but backups in a previously chosen folder are no longer shown.",
+                "Backup folder", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+                    Sanitizer.MoveBackups(elsewhere, inputDir);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Moving backups failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                finally
+                {
+                    Mouse.OverrideCursor = null;
+                }
+            }
+        }
+        Load();
+    }
 
     // ----- General actions -------------------------------------------------
 
